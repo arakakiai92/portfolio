@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-build="2026-12-08-obstruct-tab2">
+<html lang="ja" data-build="2026-12-08-obstruct-tab3">
 
 <head>
     <meta charset="UTF-8">
@@ -157,21 +157,21 @@
                 </div>
 
                 <!-- 🌟 メインタブ：💬 邪魔する ⇄ 🌺 沖縄 ⇄ 🌸 敬語 ⇄ ⭐️ その他（推しは上部の特集カードで扱う） -->
-                <div id="category-tab-bar" class="flex gap-0.5 transition-opacity">
+                <div id="category-tab-bar" class="grid grid-cols-2 gap-2 transition-opacity">
                     <button onclick="switchCategory('obstruct')" id="tab-obstruct"
-                        class="flex-1 py-2 px-0 text-[10px] font-bold rounded-full bg-white text-gray-500 border border-gray-300 hover:bg-gray-50 transition active:scale-95 flex justify-center items-center whitespace-nowrap">
+                        class="w-full py-2.5 px-2 text-[13px] font-bold rounded-full bg-white text-gray-500 border border-gray-300 hover:bg-gray-50 transition active:scale-95 flex justify-center items-center whitespace-nowrap">
                         💬邪魔する(<span id="count-obstruct">0</span>)
                     </button>
                     <button onclick="switchCategory('okinawa')" id="tab-okinawa"
-                        class="flex-1 py-2 px-0 text-[10px] font-bold rounded-full bg-white text-gray-500 border border-gray-300 hover:bg-gray-50 transition active:scale-95 flex justify-center items-center whitespace-nowrap">
+                        class="w-full py-2.5 px-2 text-[13px] font-bold rounded-full bg-white text-gray-500 border border-gray-300 hover:bg-gray-50 transition active:scale-95 flex justify-center items-center whitespace-nowrap">
                         🌺沖縄(<span id="count-okinawa">0</span>)
                     </button>
                     <button onclick="switchCategory('keigo')" id="tab-keigo"
-                        class="flex-1 py-2 px-0 text-[10px] font-bold rounded-full bg-white text-gray-500 border border-gray-300 hover:bg-gray-50 transition active:scale-95 flex justify-center items-center whitespace-nowrap">
+                        class="w-full py-2.5 px-2 text-[13px] font-bold rounded-full bg-white text-gray-500 border border-gray-300 hover:bg-gray-50 transition active:scale-95 flex justify-center items-center whitespace-nowrap">
                         🌸敬語(<span id="count-keigo">0</span>)
                     </button>
                     <button onclick="switchCategory('others')" id="tab-others"
-                        class="flex-1 py-2 px-0 text-[10px] font-bold rounded-full bg-white text-gray-500 border border-gray-300 hover:bg-gray-50 transition active:scale-95 flex justify-center items-center whitespace-nowrap">
+                        class="w-full py-2.5 px-2 text-[13px] font-bold rounded-full bg-white text-gray-500 border border-gray-300 hover:bg-gray-50 transition active:scale-95 flex justify-center items-center whitespace-nowrap">
                         ⭐️他(<span id="count-others">0</span>)
                     </button>
                 </div>
