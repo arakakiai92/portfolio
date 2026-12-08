@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-build="2026-10-02-feature-cards">
+<html lang="ja" data-build="2026-12-08-obstruct-tab">
 
 <head>
     <meta charset="UTF-8">
@@ -156,11 +156,11 @@
                         class="w-full pl-9 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00C300] focus:border-[#00C300] transition">
                 </div>
 
-                <!-- 🌟 メインタブ：✨ 推し ⇄ 🌺 沖縄 ⇄ 🌸 敬語 ⇄ ⭐️ その他 -->
+                <!-- 🌟 メインタブ：💬 邪魔する ⇄ 🌺 沖縄 ⇄ 🌸 敬語 ⇄ ⭐️ その他（推しは上部の特集カードで扱う） -->
                 <div id="category-tab-bar" class="flex gap-1 transition-opacity">
-                    <button onclick="switchCategory('recommended')" id="tab-recommended"
+                    <button onclick="switchCategory('obstruct')" id="tab-obstruct"
                         class="flex-1 py-2 px-1 text-[10px] sm:text-xs font-bold rounded-full bg-white text-gray-500 border border-gray-300 hover:bg-gray-50 transition active:scale-95 flex justify-center items-center gap-0.5">
-                        ✨ 推し (<span id="count-recommended">0</span>)
+                        💬 邪魔する (<span id="count-obstruct">0</span>)
                     </button>
                     <button onclick="switchCategory('okinawa')" id="tab-okinawa"
                         class="flex-1 py-2 px-1 text-[10px] sm:text-xs font-bold rounded-full bg-white text-gray-500 border border-gray-300 hover:bg-gray-50 transition active:scale-95 flex justify-center items-center gap-0.5">
@@ -480,7 +480,17 @@
                         titleText.includes('役員') ||
                         titleText.includes('連絡');
 
-                    if (isOkinawa) {
+                    // 💬 0. 邪魔するシリーズ判定（最優先：シリーズ棚として独立させる）
+                    // 繁体字版のシリーズ表記「來亂的」も対象に含める
+                    const isObstruct =
+                        titleText.includes('邪魔') ||
+                        titleText.includes('來亂的') ||
+                        titleText.includes('意志を持ったビール') ||
+                        titleText.includes('沖縄フード食べたい');
+
+                    if (isObstruct) {
+                        obj.category = 'obstruct';
+                    } else if (isOkinawa) {
                         obj.category = 'okinawa';
                     } else if (isKeigo) {
                         obj.category = 'keigo';
@@ -523,7 +533,7 @@
             const featureComingSoon = document.getElementById('feature-coming-soon');
             grid.innerHTML = '';
 
-            const isFeatureActive = activeFeature !== null || currentCategory === 'recommended';
+            const isFeatureActive = activeFeature !== null;
             if (isFeatureActive && FEATURE_COMING_SOON) {
                 grid.classList.add('hidden');
                 emptyState.classList.add('hidden');
@@ -542,9 +552,7 @@
             } else {
                 // 通常時：カテゴリ + 種類 + 検索
                 filtered = allStamps.filter(stamp => {
-                    if (currentCategory === 'recommended') {
-                        if (!isPickNow(stamp)) return false;
-                    } else if (stamp.category !== currentCategory) {
+                    if (stamp.category !== currentCategory) {
                         return false;
                     }
                     const matchType = currentType === 'all' || stamp.type === currentType;
@@ -752,12 +760,12 @@
         }
 
         function updateBadgeCounts() {
-            const recommendedCount = allStamps.filter(isPickNow).length;
+            const obstructCount = allStamps.filter(s => s.category === 'obstruct').length;
             const okinawaCount = allStamps.filter(s => s.category === 'okinawa').length;
             const keigoCount = allStamps.filter(s => s.category === 'keigo').length;
             const othersCount = allStamps.filter(s => s.category === 'others').length;
 
-            document.getElementById('count-recommended').textContent = recommendedCount;
+            document.getElementById('count-obstruct').textContent = obstructCount;
             document.getElementById('count-okinawa').textContent = okinawaCount;
             document.getElementById('count-keigo').textContent = keigoCount;
             document.getElementById('count-others').textContent = othersCount;
@@ -773,7 +781,7 @@
             currentCategory = category;
             localStorage.setItem('portfolio_category', category);
 
-            ['recommended', 'okinawa', 'keigo', 'others'].forEach(cat => {
+            ['obstruct', 'okinawa', 'keigo', 'others'].forEach(cat => {
                 const tab = document.getElementById(`tab-${cat}`);
                 if (tab) {
                     if (cat === category) {
@@ -817,7 +825,9 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             const savedSort = localStorage.getItem('portfolio_sort') || 'newest';
-            const savedCategory = localStorage.getItem('portfolio_category') || 'okinawa';
+            // 旧「推し」タブを保存していた訪問者は、初期タブ（沖縄）へ移行する
+            const rawCategory = localStorage.getItem('portfolio_category') || 'okinawa';
+            const savedCategory = ['obstruct', 'okinawa', 'keigo', 'others'].includes(rawCategory) ? rawCategory : 'okinawa';
             const savedType = localStorage.getItem('portfolio_type') || 'all';
 
             changeSort(savedSort);
