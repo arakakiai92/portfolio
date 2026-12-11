@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-build="2026-12-08-obstruct-tab3">
+<html lang="ja" data-build="2026-12-11-akeome-card">
 
 <head>
     <meta charset="UTF-8">
@@ -99,6 +99,23 @@
                         <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#00C300] animate-pulse"></span>特集絞り込み中
                     </span>
                 </div>
+
+                <!-- 季節限定カード：あけおめ特集（2027年1月末まで自動表示／外すときはこのブロックごと削除）ここから -->
+                <button onclick="toggleFeature('akeome')" id="feature-btn-akeome"
+                    class="w-full p-3 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 text-white shadow-sm hover:shadow transition active:scale-[0.98] text-left border-2 border-transparent">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[9px] font-bold tracking-wider bg-black/20 px-1.5 py-0.5 rounded-full">🎍 季節限定</span>
+                        <i class="fa-solid fa-chevron-right text-amber-100 text-xs"></i>
+                    </div>
+                    <div class="mt-1.5 flex items-end justify-between gap-2">
+                        <div>
+                            <h4 class="text-base font-black leading-tight">あけおめ特集</h4>
+                            <p class="text-[10px] text-red-100 font-bold leading-tight mt-0.5">年末年始のご挨拶はこれ！全<span id="count-akeome">5</span>作品</p>
+                        </div>
+                        <p class="text-[10px] text-amber-100 font-bold leading-tight text-right shrink-0">新作発売<br>12/14・12/20<br>12/26・12/29</p>
+                    </div>
+                </button>
+                <!-- 季節限定カード：あけおめ特集 ここまで -->
 
                 <!-- 特集カード（2分割絞り込みボタン） -->
                 <div class="grid grid-cols-2 gap-2">
@@ -336,6 +353,8 @@
 
         // 年月が現在年月か（比較は常に YYYY-MM 同士）
         const isPickNow = s => s.pickMonth !== '' && s.pickMonth === getCurrentYM();
+        // 🎍 あけおめ特集の対象判定（タイトルに「あけおめ」または「年末年始」を含む作品。新作も発売日がシートに入れば自動で合流）
+        const isAkeome = s => s.title.includes('あけおめ') || s.title.includes('年末年始');
         const isPremiumNow = s => s.premiumMonth !== '' && s.premiumMonth === getCurrentYM();
 
         function getCurrentYM() {
@@ -548,7 +567,8 @@
             if (activeFeature !== null) {
                 // 🌟 特集表示中：特集条件だけを適用（カテゴリ・種類・検索は一切見ない）
                 filtered = allStamps.filter(stamp =>
-                    activeFeature === 'recommended' ? isPickNow(stamp) : stamp.isPremium);
+                    activeFeature === 'recommended' ? isPickNow(stamp) :
+                    activeFeature === 'akeome' ? isAkeome(stamp) : stamp.isPremium);
             } else {
                 // 通常時：カテゴリ + 種類 + 検索
                 filtered = allStamps.filter(stamp => {
@@ -712,7 +732,7 @@
             const filterPanel = document.getElementById('filter-panel');
             if (filterPanel) filterPanel.classList.toggle('hidden', activeFeature !== null);
 
-            ['recommended', 'premium'].forEach(key => {
+            ['recommended', 'premium', 'akeome'].forEach(key => {
                 const btn = document.getElementById(`feature-btn-${key}`);
                 if (btn) {
                     if (activeFeature === key) {
@@ -732,6 +752,7 @@
                 let title = '特集';
                 if (activeFeature === 'recommended') title = '✨ 今月の推し特集';
                 if (activeFeature === 'premium') title = '👑 プレミアム作品';
+                if (activeFeature === 'akeome') title = '🎍 あけおめ特集';
 
                 resetLabel.innerHTML = `<i class="fa-solid fa-sparkles text-[#00C300]"></i> <strong>${title}</strong> を表示中`;
             } else {
@@ -769,6 +790,8 @@
             document.getElementById('count-okinawa').textContent = okinawaCount;
             document.getElementById('count-keigo').textContent = keigoCount;
             document.getElementById('count-others').textContent = othersCount;
+            const akeomeCountEl = document.getElementById('count-akeome');
+            if (akeomeCountEl) akeomeCountEl.textContent = allStamps.filter(isAkeome).length;
             document.getElementById('total-count').textContent = `全 ${allStamps.length}作品 を配信中！`;
         }
 
@@ -824,6 +847,9 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            // 🎍 季節限定カードは2027年2月以降、自動で非表示にする
+            const akeomeBtn = document.getElementById('feature-btn-akeome');
+            if (akeomeBtn && new Date() >= new Date('2027-02-01T00:00:00+09:00')) akeomeBtn.classList.add('hidden');
             const savedSort = localStorage.getItem('portfolio_sort') || 'newest';
             // 旧「推し」タブを保存していた訪問者は、初期タブ（沖縄）へ移行する
             const rawCategory = localStorage.getItem('portfolio_category') || 'okinawa';
