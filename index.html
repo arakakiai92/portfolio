@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-build="2026-12-11-obstruct-all-types">
+<html lang="ja" data-build="2026-12-11-obstruct-all-types2">
 
 <head>
     <meta charset="UTF-8">
@@ -815,6 +815,10 @@
                     }
                 }
             });
+
+            // 💬 邪魔する表示中はサブカテゴリ（種類フィルター）を非表示にする。動くスタンプもスタンプも全部載る
+            const subFilterBar = document.getElementById('sub-filter-bar');
+            if (subFilterBar) subFilterBar.classList.toggle('hidden', category === 'obstruct');
 
             // 💬 邪魔するに入ったら種類フィルターを「すべて」に戻す（前回の絵文字選択で空表示になる罠を防ぐ）
             if (category === 'obstruct' && currentType !== 'all') {
