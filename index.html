@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-build="2026-12-11-akeome-card">
+<html lang="ja" data-build="2026-12-11-obstruct-all-types">
 
 <head>
     <meta charset="UTF-8">
@@ -575,7 +575,8 @@
                     if (stamp.category !== currentCategory) {
                         return false;
                     }
-                    const matchType = currentType === 'all' || stamp.type === currentType;
+                    // 💬 邪魔するシリーズは現状スタンプのみのため、種類フィルターに関係なく全作品を表示する
+                    const matchType = currentCategory === 'obstruct' || currentType === 'all' || stamp.type === currentType;
                     const matchSearch = searchQuery === '' || stamp.title.toLowerCase().includes(searchQuery.toLowerCase());
                     return matchType && matchSearch;
                 });
@@ -815,10 +816,18 @@
                 }
             });
 
+            // 💬 邪魔するに入ったら種類フィルターを「すべて」に戻す（前回の絵文字選択で空表示になる罠を防ぐ）
+            if (category === 'obstruct' && currentType !== 'all') {
+                filterType('all');
+                return;
+            }
+
             if (allStamps.length > 0) render();
         }
 
         function filterType(type) {
+            // 💬 邪魔する表示中は種類フィルターを無効化し「すべて」に固定する（絵文字版が出たらこの行を外す）
+            if (currentCategory === 'obstruct') type = 'all';
             currentType = type;
             localStorage.setItem('portfolio_type', type);
 
@@ -854,7 +863,7 @@
             // 旧「推し」タブを保存していた訪問者は、初期タブ（沖縄）へ移行する
             const rawCategory = localStorage.getItem('portfolio_category') || 'okinawa';
             const savedCategory = ['obstruct', 'okinawa', 'keigo', 'others'].includes(rawCategory) ? rawCategory : 'okinawa';
-            const savedType = localStorage.getItem('portfolio_type') || 'all';
+            const savedType = savedCategory === 'obstruct' ? 'all' : (localStorage.getItem('portfolio_type') || 'all');
 
             changeSort(savedSort);
             switchCategory(savedCategory);
